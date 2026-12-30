@@ -1,5 +1,7 @@
 # System Architecture
 
+See the [run guide](REPRODUCIBILITY.md) for the current training and scoring behavior. The following design notes include illustrative pseudocode and historical estimates.
+
 This document describes the system architecture and design principles of the Federated Learning for Java Error Classification project.
 
 ## Overview
@@ -139,8 +141,8 @@ GPU 1: Client 1, Client 3, ...
 
 1. **GPT-Based Scoring**
    - Uses GPT-4o-mini as judge
-   - 4 dimensions: count, type, content, duplication
-   - 0-10 scale
+   - 3 dimensions: type, count and content
+   - 0–10 per dimension, 0–30 total
 
 2. **Few-Shot Baseline**
    - Evaluates base model with prompts
@@ -236,9 +238,9 @@ model.gradient_checkpointing_enable()
 ```
 
 **Data Statistics**:
-- Training: ~800 samples
-- Validation: ~100 samples
-- Test: ~130 samples
+- Training: 1,327 samples
+- Validation: 100 samples
+- Test: 129 samples
 
 #### 4.2 Data Preprocessing
 
@@ -268,7 +270,7 @@ tokens = tokenizer(text, max_length=1536, truncation=True)
 Client 0: samples[0::2]  # 50%
 Client 1: samples[1::2]  # 50%
 
-# Ensures privacy: each client only sees its data
+# Each simulated client receives one partition on the same host.
 ```
 
 ## Training Workflow
@@ -436,10 +438,7 @@ Optimizations throughout:
 
 ### Federated Learning Privacy
 
-**What's Protected**:
-- Raw training data never leaves client devices
-- Only gradients are shared with server
-- Server never sees individual samples
+The simulation partitions public examples on one host and exchanges parameter updates. This setup alone does not establish a formal privacy guarantee.
 
 **Potential Vulnerabilities**:
 - Gradient inversion attacks

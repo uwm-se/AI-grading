@@ -73,7 +73,7 @@ def formatting_prompts_func(examples):
     return {"text": texts}
 
 print("📚 加载数据...")
-train_data = load_json_data("./data/new_train_data.json")
+train_data = load_json_data("./data/train_data.json")
 valid_data = load_json_data("./data/valid_data.json")
 
 print(f"训练数据: {len(train_data)} 条")

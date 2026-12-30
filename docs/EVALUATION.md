@@ -1,5 +1,10 @@
 # Evaluation Guide
 
+Use the [evaluation commands and sample limits](REPRODUCIBILITY.md#4-evaluate-a-compatible-adapter). The paper scores type, count and content out of ten each, for a total of 30. The four-metric examples and command-line flags below are from an earlier design.
+
+<details>
+<summary>Historical notes, for reference only</summary>
+
 Complete guide for evaluating trained models using various metrics and baselines.
 
 ## Table of Contents
@@ -482,3 +487,5 @@ plt.savefig("model_comparison.png")
 ---
 
 **Last Updated**: December 2024
+
+</details>

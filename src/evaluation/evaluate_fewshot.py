@@ -423,10 +423,12 @@ def compare_all_methods(output_dir: str = "./evaluation_results_gpt"):
     print(f"{'='*70}")
     
     comparison = []
+    reference_cases = None
     
     # 读取各方法结果
     methods_files = {
         'FedAvg': 'fedavg_gpt_scores.json',
+        'FedProx': 'fedprox_gpt_scores.json',
         'FedAdam': 'fedadam_gpt_scores.json',
         'FedAdam-Flower': 'fedadam_flower_gpt_scores.json',
         'Few-shot (4-shot)': 'fewshot_4shot_gpt_scores.json',
@@ -438,6 +440,16 @@ def compare_all_methods(output_dir: str = "./evaluation_results_gpt"):
             with open(filepath, 'r') as f:
                 results = json.load(f)
             
+            # Compare only the same ordered submissions and references.
+            if not results or any('user_prompt' not in r or 'ground_truth' not in r for r in results):
+                print(f"跳过汇总，{filename} 缺少可核对的样本记录")
+                return
+            cases = [(r['user_prompt'], r['ground_truth']) for r in results]
+            if reference_cases is None:
+                reference_cases = cases
+            elif cases != reference_cases:
+                print(f"跳过汇总，{filename} 的样本或顺序不同。请按实验分目录保存。")
+                return
             # 计算统计
             type_scores = [r['scores']['type_score'] for r in results]
             count_scores = [r['scores']['count_score'] for r in results]
@@ -446,6 +458,7 @@ def compare_all_methods(output_dir: str = "./evaluation_results_gpt"):
             
             comparison.append({
                 'Method': method_name,
+                'Samples': len(results),
                 'Type': f"{sum(type_scores)/len(type_scores):.2f}",
                 'Count': f"{sum(count_scores)/len(count_scores):.2f}",
                 'Content': f"{sum(content_scores)/len(content_scores):.2f}",
@@ -473,11 +486,15 @@ def main():
     parser.add_argument('--max_samples', type=int, default=101, help='最大测试样本数')
     parser.add_argument('--compare', action='store_true', help='对比所有方法结果')
     
+    parser.add_argument('--output_dir', default='./evaluation_results_gpt',
+                        help='评估结果目录，请为新实验选择新目录')
     args = parser.parse_args()
+    if args.max_samples <= 0:
+        parser.error("--max_samples must be positive")
     
     # 如果只是对比结果
     if args.compare:
-        compare_all_methods()
+        compare_all_methods(args.output_dir)
         return
     
     # 运行few-shot评估
@@ -492,14 +509,14 @@ def main():
     results = evaluator.evaluate(max_samples=args.max_samples)
     
     # 保存结果
-    evaluator.save_results(results)
+    evaluator.save_results(results, output_dir=args.output_dir)
     
     # 打印案例
     evaluator.print_cases(results)
     
     # 对比所有方法
     print("\n")
-    compare_all_methods()
+    compare_all_methods(args.output_dir)
 
 
 if __name__ == "__main__":

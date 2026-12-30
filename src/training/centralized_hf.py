@@ -472,7 +472,7 @@ def main():
     print("="*70)
     print(f"训练方法: 集中式训练 (Centralized)")
     print(f"模型: {config.MODEL_NAME}")
-    print(f"数据: 完整训练集 (new_train_data.json)")
+    print(f"数据: 完整训练集 (new_train_data_message.json，来自 train_data.json)")
     print(f"训练样本数: {len(train_dataset)}")
     if eval_dataset is not None:
         print(f"验证样本数: {len(eval_dataset)}")

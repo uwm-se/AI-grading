@@ -1,5 +1,10 @@
 # Setup Guide
 
+Start with the [two offline checks](REPRODUCIBILITY.md#1-check-the-data-and-evaluators) and the [GPU setup notes](REPRODUCIBILITY.md#2-prepare-for-gpu-training). The archived package versions and hardware estimates below are historical examples.
+
+<details>
+<summary>Historical notes, for reference only</summary>
+
 This guide will help you set up the environment and dependencies for the Federated Learning LLM Fine-tuning project.
 
 ## Table of Contents
@@ -33,8 +38,8 @@ This guide will help you set up the environment and dependencies for the Federat
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/yourusername/federated-llm-java-error-classification.git
-cd federated-llm-java-error-classification
+git clone https://github.com/uwm-se/AI-grading.git
+cd AI-grading
 ```
 
 ### 2. Create Virtual Environment
@@ -122,6 +127,7 @@ python src/utils/data_preparation.py
 ```
 
 This will create:
+- `data/new_train_data_message.json`
 - `data/client_0.json`
 - `data/client_1.json`
 - `data/valid.json` (converted format)
@@ -233,8 +239,7 @@ For distributed federated learning:
 # Check if port is available
 lsof -i :8080
 
-# Kill existing processes
-pkill -f "python.*federated"
+# Inspect the port owner and stop only your own job if needed.
 
 # Increase timeout
 export FLOWER_TIMEOUT=300
@@ -267,7 +272,7 @@ After successful setup:
 
 If you encounter issues not covered here:
 
-1. Check existing [GitHub Issues](https://github.com/yourusername/federated-llm-java-error-classification/issues)
+1. Check existing [GitHub Issues](https://github.com/uwm-se/AI-grading/issues)
 2. Create a new issue with:
    - Error message
    - System configuration
@@ -277,3 +282,5 @@ If you encounter issues not covered here:
 ---
 
 **Last Updated**: December 2024
+
+</details>

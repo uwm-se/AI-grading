@@ -1,225 +1,141 @@
-# Federated Learning for LLM Fine-tuning on Java Error Classification
+<h1 align="center">Enhancing Java Grading<br>Through Large Language&nbsp;Models</h1>
 
-[![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
-[![PyTorch](https://img.shields.io/badge/PyTorch-2.0+-ee4c2c.svg)](https://pytorch.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+<p align="center">
+  Lei Yao · Hiba Alsghaier · Tian Zhao<br>
+  University of Wisconsin–Milwaukee · <strong>ACM&nbsp;SAC&nbsp;2026</strong> · pp. 111–113
+</p>
 
-[中文文档](README_CN.md) | English
+<p align="center">
+  <a href="https://doi.org/10.1145/3748522.3780023">ACM paper</a> ·
+  <a href="https://boyang.cs.uwm.edu/publication/sac2026_LLM_grading.pdf">Open PDF</a> ·
+  <a href="data/README.md">Data</a> ·
+  <a href="#published-results">Results</a> ·
+  <a href="examples/quick_start.ipynb">Notebook</a> ·
+  <a href="#run-locally">Quick start</a> ·
+  <a href="#citation-and-reuse">BibTeX</a> ·
+  <a href="README_CN.md">中文</a>
+</p>
 
-## 📖 Overview
+**How well can a model explain Java errors when training data are split between two clients?** We compared few-shot prompting, centralized LoRA fine-tuning and three federated methods using **1,556 synthetic Java submissions**.
 
-This repository implements a comprehensive federated learning framework for fine-tuning Large Language Models (LLMs) on Java code error classification tasks. The project compares various federated learning algorithms (FedAvg, FedProx, FedAdam) against centralized training baselines, providing insights into privacy-preserving LLM fine-tuning.
+On Qwen3-4B, **FedAvg scored 18.20/30** for feedback quality, 7.96 points above few-shot prompting and 1.75 below centralized fine-tuning.
 
-### Key Features
+[![Published Qwen3-4B feedback scores out of 30. Centralized 19.95, FedAvg 18.20, FedProx 17.10, FedAdam 16.41 and few-shot 10.24.](docs/figures/qwen3-4b.svg)](#published-results)
 
-- 🔐 **Privacy-Preserving**: Federated learning keeps training data decentralized
-- 🤖 **Multiple Algorithms**: Supports FedAvg, FedProx, and FedAdam
-- 📊 **Comprehensive Evaluation**: GPT-based automated scoring with detailed metrics
-- 🚀 **Optimized Training**: LoRA + 4-bit quantization for efficient fine-tuning
-- 🔧 **Flexible Framework**: Both HuggingFace and Unsloth training pipelines
-- 📈 **Baseline Comparison**: Centralized training and few-shot prompting baselines
+[Explore the example and scores in the notebook](examples/quick_start.ipynb) · [View the published 4B scores as CSV](docs/results/qwen3-4b.csv)
 
-### Task Description
+## A grading example
 
-The model is trained to analyze Java student code and identify errors, categorizing them as:
-- **Syntax Errors**: Code that won't compile
-- **Runtime Errors**: Code that crashes during execution
-- **Logical Errors**: Code that produces incorrect results
+How many times does `"aa"` occur in `"aaaa"` if overlaps count? This method comes from [training example 237](https://github.com/uwm-se/AI-grading/blob/e375348e08301c51240c802c4b11438aa2f84cd9/data/train_data.json#L237).
 
-## 🏗️ Project Structure
-
-```
-federated-llm-java-error-classification/
-├── src/
-│   ├── training/              # Training scripts
-│   │   ├── centralized_hf.py              # Centralized training (HuggingFace)
-│   │   ├── centralized_unsloth.py         # Centralized training (Unsloth)
-│   │   ├── federated_fedavg_fedprox.py    # FedAvg & FedProx algorithms
-│   │   └── federated_fedadam.py           # FedAdam algorithm
-│   ├── evaluation/            # Evaluation scripts
-│   │   ├── evaluate_with_gpt.py           # GPT-based evaluation
-│   │   ├── evaluate_fewshot.py            # Few-shot baseline
-│   │   └── evaluate_unsloth.py            # Unsloth model evaluation
-│   └── utils/                 # Utility functions
-│       └── data_preparation.py            # Data preprocessing
-├── scripts/                   # Shell scripts for training
-│   ├── run_centralized.sh
-│   ├── run_federated_fedadam.sh
-│   ├── run_federated_fedavg.sh
-│   └── run_evaluation.sh
-├── data/                      # Datasets
-│   ├── train_data.json        # Training data
-│   ├── valid_data.json        # Validation data
-│   └── test_data.json         # Test data
-├── configs/                   # Configuration files
-├── docs/                      # Documentation
-└── examples/                  # Usage examples
-```
-
-## 🚀 Quick Start
-
-### Prerequisites
-
-- Python 3.8+
-- CUDA-capable GPU (recommended: ≥16GB VRAM)
-- PyTorch 2.0+
-
-### Installation
-
-```bash
-# Clone the repository
-git clone https://github.com/yourusername/federated-llm-java-error-classification.git
-cd federated-llm-java-error-classification
-
-# Create virtual environment
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-
-# Install dependencies
-pip install -r requirements.txt
-```
-
-### Data Preparation
-
-```bash
-# Prepare and split data for federated clients
-python src/utils/data_preparation.py
-```
-
-### Training
-
-#### Centralized Training (Baseline)
-
-```bash
-# Using HuggingFace Trainer
-python src/training/centralized_hf.py
-
-# Using Unsloth (faster, more memory-efficient)
-python src/training/centralized_unsloth.py
-```
-
-#### Federated Learning
-
-```bash
-# FedAvg / FedProx (Multi-GPU parallel training)
-python src/training/federated_fedavg_fedprox.py
-
-# FedAdam (Flower framework)
-bash scripts/run_federated_fedadam.sh --mode simulation
-```
-
-### Evaluation
-
-```bash
-# Evaluate trained models with GPT scoring
-python src/evaluation/evaluate_with_gpt.py
-
-# Few-shot baseline (no training)
-python src/evaluation/evaluate_fewshot.py
-```
-
-## 📊 Experimental Results
-
-### Performance Comparison
-
-| Method | Error Count Accuracy | Error Type Precision | Explanation Quality |
-|--------|---------------------|---------------------|-------------------|
-| Base Model | 3.28 | 3.84 | 3.12 |
-| Centralized | 8.53 | 4.91 | 6.0 |
-| FedAvg | 7.8 | 4.67 | 5.73 |
-| FedProx | 7.58 | 4.26 | 5.26 |
-| FedAdam | 6.23 | 5.21 | 4.97 |
-
-*Results based on Qwen3-4B-Base with LoRA fine-tuning*
-
-### Key Findings
-
-- ✅ Federated learning achieves comparable performance to centralized training
-- ✅ FedAdam shows the best performance among federated algorithms
-- ✅ Unsloth framework provides faster training with better results
-- ✅ All fine-tuned models significantly outperform few-shot baseline
-
-## 🛠️ Technical Details
-
-### Model Architecture
-
-- **Base Model**: Qwen3-4B-Base / Qwen3-8B-Base
-- **Fine-tuning Method**: LoRA (Low-Rank Adaptation)
-  - Rank: 16
-  - Alpha: 32
-  - Target modules: Q, K, V, O, Gate, Up, Down projections
-- **Quantization**: 4-bit NF4 with nested quantization
-
-### Training Configuration
-
-- **Batch Size**: 1 per device
-- **Gradient Accumulation**: 8 steps (effective batch size: 8)
-- **Learning Rate**: 1e-4 (centralized), 5e-5 (unsloth)
-- **Max Sequence Length**: 1536 tokens
-- **Optimizer**: AdamW 8-bit
-
-### Federated Learning Settings
-
-- **Clients**: 2 (data split evenly)
-- **Local Epochs**: 3
-- **Communication Rounds**: 1-3
-- **FedProx μ**: 0.01
-- **FedAdam β₁/β₂**: 0.9/0.99
-
-## 📚 Documentation
-
-For detailed documentation, please refer to:
-
-- [Setup Guide](docs/SETUP.md) - Installation and environment setup
-- [Training Guide](docs/TRAINING.md) - Detailed training instructions
-- [Evaluation Guide](docs/EVALUATION.md) - Evaluation and metrics
-- [Architecture](docs/ARCHITECTURE.md) - System architecture and design
-
-## 🤝 Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 📧 Contact
-
-Lei - Graduate Student & Algorithm Engineer
-
-For questions and discussions, please open an issue or contact via email.
-
-## 🙏 Acknowledgments
-
-- **Flower Framework**: For providing federated learning infrastructure
-- **Unsloth**: For efficient LLM fine-tuning library
-- **Qwen Team**: For the base model
-- **HuggingFace**: For transformers and datasets libraries
-
-## 📖 Citation
-
-If you use this code in your research, please cite:
-
-```bibtex
-@inproceedings{yao2026java,
-  author    = {Lei Yao and Hiba Alsghaier and Tian Zhao},
-  title     = {Enhancing Java Grading Through Large Language Models},
-  booktitle = {Proceedings of the 41st ACM/SIGAPP Symposium on Applied Computing (SAC '26)},
-  year      = {2026},
-  pages     = {3},
-  address   = {Thessaloniki, Greece},
-  publisher = {ACM},
-  doi       = {10.1145/3748522.3780023},
-  url       = {https://doi.org/10.1145/3748522.3780023}
+```java
+public int howManyTimes(String string, String substring) {
+    return string.length() / substring.length();
 }
 ```
 
-## 🔗 Related Projects
+The method returns **2**. The correct answer is **3**, with matches starting at positions 0, 1 and 2. Dividing lengths gives the same answer for `"bbbb"`, which has no matches at all.
 
-- [Flower](https://flower.dev/) - A friendly federated learning framework
-- [Unsloth](https://github.com/unslothai/unsloth) - Efficient LLM fine-tuning
-- [Qwen](https://github.com/QwenLM/Qwen) - Large language model series
+**Reference feedback from the dataset**
 
----
+> 1\) Logical Error: Returns an estimate instead of actually counting matches.
 
-⭐ If you find this project helpful, please consider giving it a star!
+The quoted feedback is a training label. We added the test inputs to illustrate the error. [Run this example locally](#run-locally) or [compare four more examples](examples/feedback-examples.md) covering correct code, syntax errors, runtime exceptions and logic errors.
+
+## Published results
+
+In the [paper](https://boyang.cs.uwm.edu/publication/sac2026_LLM_grading.pdf#page=3), two simulated clients trained locally and sent model updates to a server. A GPT-assisted judge compared the feedback with reference labels, awarding up to 10 points each for error type, count and explanation. Classroom grading would require separate validation.
+
+| Qwen3-4B | Type | Count | Explanation | Total / 30 |
+|:---|---:|---:|---:|---:|
+| Centralized LoRA | 8.94 | 4.95 | 6.06 | 19.95 |
+| **FedAvg** | 7.80 | 4.67 | 5.73 | **18.20** |
+| FedProx | 7.58 | 4.26 | 5.26 | 17.10 |
+| FedAdam | 6.23 | **5.21** | 4.97 | 16.41 |
+| Few-shot | 3.28 | 3.84 | 3.12 | 10.24 |
+
+Among the three federated methods, FedAvg had the highest total score and FedAdam was best at counting errors. The figure and table use the 4B results from Tables 2 and 4.
+
+<details>
+<summary><strong>How did the 8B model compare?</strong></summary>
+
+With about 80 minutes of training per model, centralized Qwen3-4B scored 19.95 and Qwen3-8B scored 19.44 (Table 2). Table 3 varies the learning rate (LR), LoRA rank and scaling parameter (α), and training epochs for the 8B model.
+
+| Run | LR | Rank / α | Epochs | Type | Count | Content | Total / 30 |
+|:---|---:|---:|---:|---:|---:|---:|---:|
+| A | 1e-4 | 16 / 32 | 3 | 8.53 | 4.91 | 6.00 | 19.44 |
+| B | 2e-4 | 32 / 64 | 3 | 8.14 | 5.14 | 6.14 | 19.42 |
+| C | 5e-5 | 32 / 64 | 5 | 9.16 | 5.20 | 6.26 | 20.62 |
+
+</details>
+
+## Run locally
+
+**Start with Python 3.** The two checks use only the standard library. You can run them without a JDK, GPU, model weights or API key.
+
+Clone once in a new directory. The last line selects the preview branch only if the default branch lacks the walkthrough files.
+
+```bash
+git clone https://github.com/uwm-se/AI-grading.git
+cd AI-grading
+test -f docs/results/qwen3-4b.csv || git switch fix/paper-repro
+```
+
+From the repository root, run both checks.
+
+```bash
+python3 scripts/check_paper_data.py
+python3 scripts/check_eval_limits.py
+```
+
+Look for `PASS` on the data check and `OK` on the evaluator tests. The first verifies the [splits](data/README.md) and preprocessing using temporary copies. The second uses mock predictions to check sample limits and order. Reproducing the paper scores requires training and evaluation.
+
+| Train | Validation | Test | Client split for training |
+|---:|---:|---:|---:|
+| 1,327 | 100 | 129 | 664 + 663 |
+
+<details>
+<summary><strong>Optional Java example · JDK 11 or later</strong></summary>
+
+The [standalone program](examples/OverlappingMatches.java) compares the submitted method with a reference counter. It runs without a model.
+
+```bash
+java examples/OverlappingMatches.java
+```
+
+```text
+Count overlapping occurrences of "aa"
+Input      Submission   Expected
+aaaa                2          3
+aabb                2          1
+bbbb                2          0
+```
+
+</details>
+
+**Before comparing runs**
+
+The test file has 129 examples. The federated and few-shot evaluation scripts default to the first 101. Set `--max_samples 129` for a new full-split comparison and use fresh output directories. Confirm the sample counts of historical runs from their original logs.
+
+[Prepare data and train](docs/REPRODUCIBILITY.md#2-prepare-for-gpu-training) · [Evaluate an adapter](docs/REPRODUCIBILITY.md#4-evaluate-a-compatible-adapter) · [Check the run settings](docs/REPRODUCIBILITY.md#5-record-what-ran)
+
+## Citation and reuse
+
+If you use the study's methods or results, you can cite the [SAC paper](https://doi.org/10.1145/3748522.3780023). For code or data reuse, also record the commit, configuration and data split.
+
+```bibtex
+@inproceedings{Yao2026Java,
+  author = {Yao, Lei and Alsghaier, Hiba and Zhao, Tian},
+  title = {{Enhancing Java Grading Through Large Language Models}},
+  booktitle = {Proceedings of the 41st ACM/SIGAPP Symposium on Applied Computing},
+  year = {2026},
+  pages = {111--113},
+  publisher = {Association for Computing Machinery},
+  doi = {10.1145/3748522.3780023},
+  url = {https://doi.org/10.1145/3748522.3780023}
+}
+```
+
+[Machine-readable citation](CITATION.cff) · [MIT license for code](LICENSE) · [Data sources](data/README.md#data-provenance-and-reuse) · [Earlier README](https://github.com/uwm-se/AI-grading/blob/e375348e08301c51240c802c4b11438aa2f84cd9/README.md)
+
+Contact Lei via [GitHub Issues](https://github.com/uwm-se/AI-grading/issues). Thanks to [Qwen](https://github.com/QwenLM/Qwen), [Flower](https://flower.ai/), [Hugging Face](https://huggingface.co/) and [Unsloth](https://github.com/unslothai/unsloth).
