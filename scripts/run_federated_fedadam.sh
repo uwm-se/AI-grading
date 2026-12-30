@@ -12,7 +12,9 @@ BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
 # 默认配置
-SCRIPT_PATH="fedadam_train.py"
+# Python scripts resolve model and dataset paths from the repository root.
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
+SCRIPT_PATH="src/training/federated_fedadam.py"
 SERVER_ADDRESS="localhost:8080"
 NUM_CLIENTS=2
 
@@ -80,8 +82,8 @@ check_environment() {
     # 检查必要的库
     python -c "import flwr" 2>/dev/null
     if [ $? -ne 0 ]; then
-        print_warning "未安装Flower库，正在安装..."
-        pip install flwr --break-system-packages
+        print_error "请先在当前 Python 环境中安装 Flower (flwr)，再启动训练。"
+        exit 1
     fi
     
     # 检查GPU

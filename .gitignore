@@ -1,0 +1,22 @@
+# Local environments and credentials
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Data derived from the versioned source splits
+/data/client_*.json
+/data/valid.json
+/data/new_train_data_message.json
+
+# Local training and evaluation outputs
+/java_error_*_results*/
+/qwen3_java_evaluator_lora*/
+/evaluation_results*/
+wandb/
+runs/
+checkpoint-*/

@@ -87,8 +87,7 @@ def main():
     
     # 加载训练数据
     print("\n加载训练数据...")
-    train_data = load_json_data("./data/new_train_data.json")
-    train_data = train_data
+    train_data = load_json_data(os.path.join(DATA_DIR, "train_data.json"))
     print(f"✓ 训练数据: {len(train_data)} 样本")
     
     # 加载验证数据
@@ -101,6 +100,12 @@ def main():
     train_data_formatted = [convert_to_messages_format(item) for item in train_data]
     valid_data_formatted = [convert_to_messages_format(item) for item in valid_data]
     
+    # The centralized HF loader expects the full training split in message format.
+    train_file = os.path.join(DATA_DIR, "new_train_data_message.json")
+    with open(train_file, "w", encoding="utf-8") as f:
+        json.dump(train_data_formatted, f, ensure_ascii=False, indent=2)
+    print(f"✓ 集中式训练集: {len(train_data_formatted)} 样本 -> {train_file}")
+
     # 分配客户端数据
     print(f"\n分配数据给 {NUM_CLIENTS} 个客户端...")
     client_datasets = split_data_for_clients(train_data_formatted, NUM_CLIENTS)
@@ -134,7 +139,7 @@ def main():
     print("="*70)
     print(f"\n数据保存在: {DATA_DIR}/")
     print("\n下一步: 运行训练脚本")
-    print("  python federated_training.py")
+    print("  python src/training/federated_fedavg_fedprox.py")
     print("="*70)
 
 
