@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: If your work draws on the method or results in this paper, the publication details are
+  below. For software reuse, please also identify the exact release or commit used.
+type: software
+title: AI-grading
+authors:
+- name: Lei
+repository-code: https://github.com/uwm-se/AI-grading
+preferred-citation:
+  type: conference-paper
+  title: Enhancing Java Grading Through Large Language Models
+  authors:
+  - given-names: Lei
+    family-names: Yao
+  - given-names: Hiba
+    family-names: Alsghaier
+  - given-names: Tian
+    family-names: Zhao
+  collection-title: Proceedings of the 41st ACM/SIGAPP Symposium on Applied Computing
+  conference:
+    name: ACM SAC 2026
+  year: 2026
+  start: 111
+  end: 113
+  publisher:
+    name: Association for Computing Machinery
+  doi: 10.1145/3748522.3780023
+  url: https://doi.org/10.1145/3748522.3780023

@@ -1,12 +1,17 @@
 # Project Structure
 
+Use the [run guide](docs/REPRODUCIBILITY.md) and [data reference](data/README.md) for current paths. The earlier layout below is retained for context.
+
+<details>
+<summary>Historical notes, for reference only</summary>
+
 ```
-federated-llm-java-error-classification/
+AI-grading/
 │
 ├── README.md                          # Main documentation (English)
 ├── README_CN.md                       # Chinese documentation
 ├── LICENSE                            # MIT License
-├── CONTRIBUTING.md                    # Contributing guidelines
+├── CITATION.cff                       # Publication metadata
 ├── requirements.txt                   # Python dependencies
 ├── .gitignore                        # Git ignore rules
 │
@@ -15,9 +20,9 @@ federated-llm-java-error-classification/
 │
 ├── data/                            # Dataset directory
 │   ├── README.md                    # Data documentation
-│   ├── train_data.json              # Training data (800 samples)
+│   ├── train_data.json              # Training data (1,327 samples)
 │   ├── valid_data.json              # Validation data (100 samples)
-│   └── test_data.json               # Test data (130 samples)
+│   └── test_data.json               # Test data (129 samples)
 │
 ├── src/                             # Source code
 │   ├── __init__.py                  # Package initialization
@@ -62,7 +67,7 @@ federated-llm-java-error-classification/
 - **README.md**: Main project documentation with overview, quick start, and results
 - **README_CN.md**: Chinese version of documentation
 - **LICENSE**: MIT License for the project
-- **CONTRIBUTING.md**: Guidelines for contributors
+- **CITATION.cff**: Publication metadata
 - **requirements.txt**: All Python package dependencies
 - **.gitignore**: Files and directories to ignore in git
 
@@ -76,12 +81,14 @@ You can create custom configs by copying and modifying this file.
 ### data/
 
 All dataset files:
-- **train_data.json**: Training set (~800 samples)
-- **valid_data.json**: Validation set (~100 samples)  
-- **test_data.json**: Test set (~130 samples)
+- **train_data.json**: Training set (1,327 samples)
+- **valid_data.json**: Validation set (100 samples)
+- **test_data.json**: Test set (129 samples)
 - **README.md**: Detailed data format and statistics
 
 After running `data_preparation.py`:
+
+- `new_train_data_message.json`: Full training set in message format
 - `client_0.json`, `client_1.json`: Client-specific data splits
 - `valid.json`: Validation data in message format
 
@@ -238,28 +245,6 @@ java_error_federated_results/      # Main results directory
 └── ...
 ```
 
-## Quick Navigation
+See the [main README](README.md) for the current project links.
 
-**Want to...**
-
-- **Start training?** → See `docs/TRAINING.md`
-- **Set up environment?** → See `docs/SETUP.md`
-- **Evaluate models?** → See `docs/EVALUATION.md`
-- **Understand architecture?** → See `docs/ARCHITECTURE.md`
-- **Contribute?** → See `CONTRIBUTING.md`
-- **Quick demo?** → See `examples/quick_start.ipynb`
-
-## File Count Summary
-
-- **Python files**: 11 (training, evaluation, utils)
-- **Shell scripts**: 4 (automation)
-- **Documentation**: 8 (guides and references)
-- **Data files**: 3 (train, valid, test)
-- **Config files**: 1 (YAML)
-- **Examples**: 1 (Jupyter notebook)
-
-**Total**: 28 key files in organized structure
-
----
-
-For more details, see the main [README.md](../README.md)
+</details>

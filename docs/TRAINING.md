@@ -1,5 +1,10 @@
 # Training Guide
 
+Use the [training entry points and initialization checks](REPRODUCIBILITY.md#3-select-one-training-path). The flag examples below predate the current scripts. GPU visibility alone does not enable synchronized data parallelism.
+
+<details>
+<summary>Historical notes, for reference only</summary>
+
 Complete guide for training models using both centralized and federated learning approaches.
 
 ## Table of Contents
@@ -361,8 +366,7 @@ gpustat -i 1
 # Check for deadlocks
 ps aux | grep python
 
-# Kill hanging processes
-pkill -9 -f "training"
+# Stop only the affected training job using its scheduler or terminal.
 
 # Restart with single client to isolate issue
 NUM_CLIENTS=1 python src/training/federated_fedavg_fedprox.py
@@ -406,3 +410,5 @@ After training:
 ---
 
 **Last Updated**: December 2024
+
+</details>

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="420" viewBox="0 0 1040 420" role="img" aria-labelledby="title desc">
+  <title id="title">Qwen3-4B · Java feedback scores</title>
+  <desc id="desc">Each score combines error type, error count and explanation, up to 10 points each. Few-shot 10.24 · Centralized 19.95 · FedAvg 18.20 · FedProx 17.10 · FedAdam 16.41</desc>
+  <rect width="1040" height="420" fill="#101e32" rx="18"/>
+  <g font-family="Arial, Helvetica, PingFang SC, Noto Sans CJK SC, sans-serif" fill="#f5f9fc">
+    <text x="34" y="50" font-size="31" font-weight="700">Qwen3-4B · Java feedback scores</text>
+    <text x="1004" y="47" font-size="18" font-weight="400" fill="#b8cadd" text-anchor="end">ACM SAC 2026  /  Tables 2 &amp; 4</text>
+    <rect x="35" y="79" width="16" height="16" fill="#55dfc0" rx="3"/>
+    <text x="61" y="94" font-size="21" font-weight="400" fill="#e0e9f5">Error type</text>
+    <rect x="211" y="79" width="16" height="16" fill="#a8afff" rx="3"/>
+    <text x="237" y="94" font-size="21" font-weight="400" fill="#e0e9f5">Error count</text>
+    <rect x="402" y="79" width="16" height="16" fill="#ffc57e" rx="3"/>
+    <text x="428" y="94" font-size="21" font-weight="400" fill="#e0e9f5">Explanation</text>
+    <text x="1004" y="94" font-size="21" font-weight="600" fill="#e0e9f5" text-anchor="end">Total  /  30</text>
+    <rect x="34" y="115" width="970" height="1" fill="#34465c"/>
+    <rect x="212" y="136" width="1" height="228" fill="#3f5269"/>
+    <text x="212" y="394" font-size="19" font-weight="400" fill="#c3d2e3" text-anchor="middle">0</text>
+    <rect x="436" y="136" width="1" height="228" fill="#3f5269"/>
+    <text x="436" y="394" font-size="19" font-weight="400" fill="#c3d2e3" text-anchor="middle">10</text>
+    <rect x="660" y="136" width="1" height="228" fill="#3f5269"/>
+    <text x="660" y="394" font-size="19" font-weight="400" fill="#c3d2e3" text-anchor="middle">20</text>
+    <rect x="884" y="136" width="1" height="228" fill="#3f5269"/>
+    <text x="884" y="394" font-size="19" font-weight="400" fill="#c3d2e3" text-anchor="middle">30</text>
+    <text x="35" y="161" font-size="23" font-weight="600">Centralized</text>
+    <rect x="212" y="141" width="672" height="24" fill="#22354c" rx="4"/>
+    <g id="centralized">
+    <rect x="212" y="141" width="200.256" height="24" fill="#55dfc0"/>
+    <rect x="412.256" y="141" width="110.880" height="24" fill="#a8afff"/>
+    <rect x="523.136" y="141" width="135.744" height="24" fill="#ffc57e"/>
+    </g>
+    <text x="1004" y="162" font-size="26" font-weight="700" text-anchor="end">19.95</text>
+    <text x="35" y="209" font-size="23" font-weight="600">FedAvg</text>
+    <rect x="212" y="189" width="672" height="24" fill="#22354c" rx="4"/>
+    <g id="fedavg">
+    <rect x="212" y="189" width="174.720" height="24" fill="#55dfc0"/>
+    <rect x="386.720" y="189" width="104.608" height="24" fill="#a8afff"/>
+    <rect x="491.328" y="189" width="128.352" height="24" fill="#ffc57e"/>
+    </g>
+    <text x="1004" y="210" font-size="26" font-weight="700" text-anchor="end">18.20</text>
+    <text x="35" y="257" font-size="23" font-weight="600">FedProx</text>
+    <rect x="212" y="237" width="672" height="24" fill="#22354c" rx="4"/>
+    <g id="fedprox">
+    <rect x="212" y="237" width="169.792" height="24" fill="#55dfc0"/>
+    <rect x="381.792" y="237" width="95.424" height="24" fill="#a8afff"/>
+    <rect x="477.216" y="237" width="117.824" height="24" fill="#ffc57e"/>
+    </g>
+    <text x="1004" y="258" font-size="26" font-weight="700" text-anchor="end">17.10</text>
+    <text x="35" y="305" font-size="23" font-weight="600">FedAdam</text>
+    <rect x="212" y="285" width="672" height="24" fill="#22354c" rx="4"/>
+    <g id="fedadam">
+    <rect x="212" y="285" width="139.552" height="24" fill="#55dfc0"/>
+    <rect x="351.552" y="285" width="116.704" height="24" fill="#a8afff"/>
+    <rect x="468.256" y="285" width="111.328" height="24" fill="#ffc57e"/>
+    </g>
+    <text x="1004" y="306" font-size="26" font-weight="700" text-anchor="end">16.41</text>
+    <text x="35" y="353" font-size="23" font-weight="600">Few-shot</text>
+    <rect x="212" y="333" width="672" height="24" fill="#22354c" rx="4"/>
+    <g id="few-shot">
+    <rect x="212" y="333" width="73.472" height="24" fill="#55dfc0"/>
+    <rect x="285.472" y="333" width="86.016" height="24" fill="#a8afff"/>
+    <rect x="371.488" y="333" width="69.888" height="24" fill="#ffc57e"/>
+    </g>
+    <text x="1004" y="354" font-size="26" font-weight="700" text-anchor="end">10.24</text>
+  </g>
+</svg>

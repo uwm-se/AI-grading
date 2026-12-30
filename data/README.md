@@ -12,7 +12,7 @@ This directory contains the datasets for training and evaluating the Java error 
 
 ### Data Format
 
-Each line in the JSON files contains a single training example with the following structure:
+Each line in the JSON files contains a single example with the following structure:
 
 ```json
 {
@@ -27,11 +27,11 @@ Each line in the JSON files contains a single training example with the followin
 - **system_prompt**: Instructions for the model on how to analyze the code
 - **user_prompt**: Contains both:
   - The coding task requirements
-  - The student's Java code implementation
+  - The synthetic Java submission
 - **feedback**: Expected output with error analysis
   - Format: Numbered list of errors
   - Each error specifies type (Syntax/Runtime/Logical) and explanation
-  - If no errors: "No errors found. Code is correct."
+  - Wording varies, including examples such as "Correct! No errors."
 
 ### Error Categories
 
@@ -48,22 +48,24 @@ Each line in the JSON files contains a single training example with the followin
 
 | Split | Number of Samples | Description |
 |-------|------------------|-------------|
-| Train | ~800 samples | For model fine-tuning |
-| Valid | ~100 samples | For hyperparameter tuning |
-| Test | ~130 samples | For final evaluation |
+| Train | 1,327 | For model fine-tuning |
+| Valid | 100 | For hyperparameter tuning |
+| Test | 129 | For final evaluation |
 
-## Data Preparation
+These 1,556 records represent submissions. Multiple submissions can share the same assignment. The public splits contain no identical full `user_prompt` strings across splits. As a diagnostic, split the prompt at the first case-insensitive `Student code:` and trim the prefix. All 66 distinct test prefixes also occur in the training file. This text heuristic does not supply verified task IDs. An unseen-task experiment would require a separate grouped split.
 
-To prepare data for federated learning (split into multiple clients):
+## Derived data
 
-```bash
-python src/utils/data_preparation.py
-```
+From the repository root, run `python scripts/check_paper_data.py` for a temporary check or `python src/utils/data_preparation.py` to write these JSON arrays. Re-running preparation replaces only the four derived files below.
 
-This will generate:
-- `data/client_0.json` - Data for client 0
-- `data/client_1.json` - Data for client 1
-- `data/valid.json` - Validation data (converted format)
+| Output under `data/` | Records | Use |
+|---|---:|---|
+| `new_train_data_message.json` | 1,327 | Full training set in source order for Hugging Face |
+| `client_0.json` | 664 | Even positions in the seed-42 shuffle of training examples |
+| `client_1.json` | 663 | Odd positions in that shuffle |
+| `valid.json` | 100 | Converted validation set |
+
+Each converted record contains `messages` with system, user and assistant content in that order. Preprocessing does not load the test file.
 
 ## Usage Example
 
@@ -71,39 +73,18 @@ This will generate:
 import json
 
 # Load training data
-with open('data/train_data.json', 'r') as f:
+with open('data/train_data.json', encoding='utf-8') as f:
     train_data = [json.loads(line) for line in f]
 
 print(f"Number of training examples: {len(train_data)}")
 print(f"First example: {train_data[0]}")
 ```
 
-## Data Collection
+## Data provenance and reuse
 
-The dataset was created by:
-1. Collecting Java coding problems from educational platforms
-2. Generating student solutions with various types of errors
-3. Expert annotation of error types and explanations
-4. Quality control and validation
+As described in [Sections 3.1 and 3.2](https://boyang.cs.uwm.edu/publication/sac2026_LLM_grading.pdf), the assignment statements come from [Dataset678/humaneval-java](https://huggingface.co/datasets/Dataset678/humaneval-java). The authors used Sonnet 4.5 to generate candidate solutions, generated structured feedback and manually checked the records. The intended uses are research and education. Do not submit real student code to an external judge without authorization.
 
-## Privacy & Ethics
-
-- All code examples are synthetic or from public educational resources
-- No personal information or proprietary code is included
-- Dataset is intended for research and educational purposes only
-
-## Citation
-
-If you use this dataset, please cite:
-
-```bibtex
-@dataset{java_error_classification_2024,
-  author = {Lei},
-  title = {Java Code Error Classification Dataset},
-  year = {2024},
-  publisher = {GitHub}
-}
-```
+For reuse, identify the exact repository commit and split, credit the upstream tasks and see the [publication citation](../README.md#citation-and-reuse). The [original dataset notes](https://github.com/uwm-se/AI-grading/blob/e375348e08301c51240c802c4b11438aa2f84cd9/data/README.md) include the earlier dataset entry and license statement.
 
 ## License
 
