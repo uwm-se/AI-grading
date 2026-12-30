@@ -6,11 +6,11 @@ The commands below use the repository root as the working directory. The two CPU
 
 ## 1. Check the data and evaluators
 
-Use Python 3. The checks need no third-party packages.
+Use Python 3. The checks need no third-party packages or JDK. For a fresh checkout, follow [Run locally](../README.md#run-locally). The [quick-start notebook](../examples/quick_start.ipynb) includes saved output for readers who want to inspect the data without installing anything.
 
 ```bash
-python scripts/check_paper_data.py
-python scripts/check_eval_limits.py
+python3 scripts/check_paper_data.py
+python3 scripts/check_eval_limits.py
 ```
 
 The data check reads the real files and gives the preprocessing script temporary copies of train and validation only. It checks the four generated files, message order, the seed-42 client partition and exact prompt overlap. The evaluator tests run the two command-line paths on synthetic rows with mocked dependencies. They check limits, case order, output paths and rejection of mismatched comparisons.
@@ -20,7 +20,7 @@ The data check reads the real files and gives the preprocessing script temporary
 First inspect [requirements.txt](../requirements.txt). These are broad dependencies, including a Git install of Unsloth, not a tested lockfile. Match the CUDA driver, PyTorch build, Transformers, PEFT, TRL and quantization packages to your machine. Verify tokenizer chat template availability and review remote model code before running any script with `trust_remote_code=True`. Example for a fresh Linux environment with a compatible CUDA setup:
 
 ```bash
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m pip check

@@ -8,18 +8,21 @@
 <p align="center">
   <a href="https://doi.org/10.1145/3748522.3780023">ACM paper</a> ·
   <a href="https://boyang.cs.uwm.edu/publication/sac2026_LLM_grading.pdf">Open PDF</a> ·
-  <a href="data/README.md">Dataset</a> ·
-  <a href="#a-grading-example">Example</a> ·
-  <a href="docs/REPRODUCIBILITY.md">Run guide</a> ·
+  <a href="data/README.md">Data</a> ·
+  <a href="#published-results">Results</a> ·
+  <a href="examples/quick_start.ipynb">Notebook</a> ·
+  <a href="#run-locally">Quick start</a> ·
   <a href="#citation-and-reuse">BibTeX</a> ·
   <a href="README_CN.md">中文</a>
 </p>
 
-**How well can a model explain Java errors when training data are split between two clients?** Using **1,556 synthetic Java submissions**, we compared few-shot prompting, centralized LoRA fine-tuning and three federated methods. In our simulation, each client trained locally and sent model updates to a server.
+**How well can a model explain Java errors when training data are split between two clients?** We compared few-shot prompting, centralized LoRA fine-tuning and three federated methods using **1,556 synthetic Java submissions**.
 
-On Qwen3-4B, **FedAvg scored 18.20 out of 30**, 7.96 points above few-shot prompting and 1.75 points below centralized fine-tuning.
+On Qwen3-4B, **FedAvg scored 18.20/30** for feedback quality, 7.96 points above few-shot prompting and 1.75 below centralized fine-tuning.
 
 [![Published Qwen3-4B feedback scores out of 30. Centralized 19.95, FedAvg 18.20, FedProx 17.10, FedAdam 16.41 and few-shot 10.24.](docs/figures/qwen3-4b.svg)](#published-results)
+
+[Explore the example and scores in the notebook](examples/quick_start.ipynb) · [View the published 4B scores as CSV](docs/results/qwen3-4b.csv)
 
 ## A grading example
 
@@ -37,28 +40,28 @@ The method returns **2**. The correct answer is **3**, with matches starting at 
 
 > 1\) Logical Error: Returns an estimate instead of actually counting matches.
 
-The feedback above is the dataset label. The inputs are new examples for this walkthrough. [Run this example locally](#run-locally) or [compare four more examples](examples/feedback-examples.md) covering correct code, syntax errors, runtime exceptions and logic errors.
+The quoted feedback is a training label. We added the test inputs to illustrate the error. [Run this example locally](#run-locally) or [compare four more examples](examples/feedback-examples.md) covering correct code, syntax errors, runtime exceptions and logic errors.
 
 ## Published results
 
-The [paper](https://boyang.cs.uwm.edu/publication/sac2026_LLM_grading.pdf#page=3) reports a GPT-assisted comparison of generated feedback with reference feedback. The rubric gives up to 10 points each for identifying the error types, counting the errors and explaining them. The total measures feedback quality on synthetic submissions. Classroom grading would require separate validation.
+In the [paper](https://boyang.cs.uwm.edu/publication/sac2026_LLM_grading.pdf#page=3), two simulated clients trained locally and sent model updates to a server. A GPT-assisted judge compared the feedback with reference labels, awarding up to 10 points each for error type, count and explanation. Classroom grading would require separate validation.
 
-| Method | Model | Type | Count | Explanation | Total / 30 |
-|:---|:---|---:|---:|---:|---:|
-| Centralized LoRA | 4B | 8.94 | 4.95 | 6.06 | 19.95 |
-| **FedAvg** | 4B | 7.80 | 4.67 | 5.73 | **18.20** |
-| FedProx | 4B | 7.58 | 4.26 | 5.26 | 17.10 |
-| FedAdam | 4B | 6.23 | **5.21** | 4.97 | 16.41 |
-| Few-shot | 4B | 3.28 | 3.84 | 3.12 | 10.24 |
+| Qwen3-4B | Type | Count | Explanation | Total / 30 |
+|:---|---:|---:|---:|---:|
+| Centralized LoRA | 8.94 | 4.95 | 6.06 | 19.95 |
+| **FedAvg** | 7.80 | 4.67 | 5.73 | **18.20** |
+| FedProx | 7.58 | 4.26 | 5.26 | 17.10 |
+| FedAdam | 6.23 | **5.21** | 4.97 | 16.41 |
+| Few-shot | 3.28 | 3.84 | 3.12 | 10.24 |
 
 Among the three federated methods, FedAvg had the highest total score and FedAdam was best at counting errors. The figure and table use the 4B results from Tables 2 and 4.
 
 <details>
 <summary><strong>How did the 8B model compare?</strong></summary>
 
-With about 80 minutes of training per model, centralized Qwen3-4B scored 19.95 and Qwen3-8B scored 19.44 (Table 2). The separate hyperparameter study in Table 3 shows how much the 8B score changed with training settings.
+With about 80 minutes of training per model, centralized Qwen3-4B scored 19.95 and Qwen3-8B scored 19.44 (Table 2). Table 3 varies the learning rate (LR), LoRA rank and scaling parameter (α), and training epochs for the 8B model.
 
-| Qwen3-8B | Learning rate | LoRA rank / alpha | Epochs | Type | Count | Explanation | Total / 30 |
+| Run | LR | Rank / α | Epochs | Type | Count | Content | Total / 30 |
 |:---|---:|---:|---:|---:|---:|---:|---:|
 | A | 1e-4 | 16 / 32 | 3 | 8.53 | 4.91 | 6.00 | 19.44 |
 | B | 2e-4 | 32 / 64 | 3 | 8.14 | 5.14 | 6.14 | 19.42 |
@@ -68,12 +71,33 @@ With about 80 minutes of training per model, centralized Qwen3-4B scored 19.95 a
 
 ## Run locally
 
+**Start with Python 3.** The two checks use only the standard library. You can run them without a JDK, GPU, model weights or API key.
+
+Clone once in a new directory. The last line selects the preview branch only if the default branch lacks the walkthrough files.
+
 ```bash
 git clone https://github.com/uwm-se/AI-grading.git
 cd AI-grading
+test -f docs/results/qwen3-4b.csv || git switch fix/paper-repro
 ```
 
-**Try the Java example** with a JDK (11 or later). The [standalone program](examples/OverlappingMatches.java) compares the submitted method with a reference counter. It runs without a model.
+From the repository root, run both checks.
+
+```bash
+python3 scripts/check_paper_data.py
+python3 scripts/check_eval_limits.py
+```
+
+Look for `PASS` on the data check and `OK` on the evaluator tests. The first verifies the [splits](data/README.md) and preprocessing using temporary copies. The second uses mock predictions to check sample limits and order. Reproducing the paper scores requires training and evaluation.
+
+| Train | Validation | Test | Client split for training |
+|---:|---:|---:|---:|
+| 1,327 | 100 | 129 | 664 + 663 |
+
+<details>
+<summary><strong>Optional Java example · JDK 11 or later</strong></summary>
+
+The [standalone program](examples/OverlappingMatches.java) compares the submitted method with a reference counter. It runs without a model.
 
 ```bash
 java examples/OverlappingMatches.java
@@ -87,18 +111,7 @@ aabb                2          1
 bbbb                2          0
 ```
 
-**Check the data and evaluation scripts** using only the Python 3 standard library. You can run these independently of the Java example.
-
-```bash
-python3 scripts/check_paper_data.py
-python3 scripts/check_eval_limits.py
-```
-
-The first check verifies the [data splits](data/README.md) and the preprocessing output on temporary copies. The second checks evaluation limits and sample alignment with mock predictions. Both checks run on a CPU without an API key. Reproducing the paper scores requires training and evaluation.
-
-| Train | Validation | Test | Client split for training |
-|---:|---:|---:|---:|
-| 1,327 | 100 | 129 | 664 + 663 |
+</details>
 
 **Before comparing runs**
 

@@ -9,17 +9,20 @@
   <a href="https://doi.org/10.1145/3748522.3780023">ACM 论文</a> ·
   <a href="https://boyang.cs.uwm.edu/publication/sac2026_LLM_grading.pdf">开放 PDF</a> ·
   <a href="data/README.md">数据集</a> ·
-  <a href="#批改示例">批改示例</a> ·
-  <a href="docs/REPRODUCIBILITY.md">运行指南</a> ·
+  <a href="#论文结果">结果</a> ·
+  <a href="examples/quick_start.ipynb">示例笔记本</a> ·
+  <a href="#本地运行">快速开始</a> ·
   <a href="#引用与复用">BibTeX</a> ·
   <a href="README.md">English</a>
 </p>
 
-**训练数据分散在两个客户端时，模型能把 Java 代码中的错误解释清楚吗？** 我们用 **1,556 条合成 Java 提交**，比较了少样本提示、集中式 LoRA 微调和三种联邦学习方法。联邦实验中，两个模拟客户端各用自己的样本训练，再由服务器汇总模型更新。
+**训练数据分散在两个客户端时，模型能把 Java 代码中的错误解释清楚吗？** 我们用 **1,556 条合成 Java 提交**，比较了少样本提示、集中式 LoRA 微调和三种联邦方法。
 
-在 Qwen3-4B 上，**FedAvg 得到 18.20 分（满分 30 分）**，比少样本提示高 7.96 分，比集中式微调低 1.75 分。
+在 Qwen3-4B 上，**FedAvg 的反馈质量得分为 18.20/30**，比少样本提示高 7.96 分，比集中式微调低 1.75 分。
 
 [![论文中 Qwen3-4B 的反馈得分，满分 30 分。集中式微调 19.95，FedAvg 18.20，FedProx 17.10，FedAdam 16.41，少样本提示 10.24。](docs/figures/qwen3-4b-zh.svg)](#论文结果)
+
+[在笔记本中查看示例与得分](examples/quick_start.ipynb) · [查看论文 4B 结果表（CSV）](docs/results/qwen3-4b.csv)
 
 ## 批改示例
 
@@ -41,15 +44,15 @@ public int howManyTimes(String string, String substring) {
 
 ## 论文结果
 
-[论文](https://boyang.cs.uwm.edu/publication/sac2026_LLM_grading.pdf#page=3)使用 GPT 辅助评分，将模型给出的反馈与参考反馈对照。评估按错误类型、错误数量和解释内容三项打分，每项 10 分。这些分数衡量模型对合成提交的反馈质量，真实课堂评分还需单独验证。
+[论文](https://boyang.cs.uwm.edu/publication/sac2026_LLM_grading.pdf#page=3)中的两个模拟客户端分别训练，再由服务器汇总模型更新。实验使用 GPT 辅助评分，将模型给出的反馈与参考反馈对照。评估按错误类型、错误数量和解释内容三项打分，每项 10 分。这些分数衡量模型对合成提交的反馈质量，真实课堂评分还需单独验证。
 
-| 方法 | 模型 | 错误类型 | 错误数量 | 解释内容 | 总分 / 30 |
-|:---|:---|---:|---:|---:|---:|
-| 集中式 LoRA 微调 | 4B | 8.94 | 4.95 | 6.06 | 19.95 |
-| **FedAvg** | 4B | 7.80 | 4.67 | 5.73 | **18.20** |
-| FedProx | 4B | 7.58 | 4.26 | 5.26 | 17.10 |
-| FedAdam | 4B | 6.23 | **5.21** | 4.97 | 16.41 |
-| 少样本提示 | 4B | 3.28 | 3.84 | 3.12 | 10.24 |
+| Qwen3-4B | 类型 | 数量 | 解释 | 总分 / 30 |
+|:---|---:|---:|---:|---:|
+| 集中式 LoRA 微调 | 8.94 | 4.95 | 6.06 | 19.95 |
+| **FedAvg** | 7.80 | 4.67 | 5.73 | **18.20** |
+| FedProx | 7.58 | 4.26 | 5.26 | 17.10 |
+| FedAdam | 6.23 | **5.21** | 4.97 | 16.41 |
+| 少样本提示 | 3.28 | 3.84 | 3.12 | 10.24 |
 
 三种联邦方法中，FedAvg 总分最高，FedAdam 在错误数量上得分最高。图表采用论文表 2 和表 4 中的 4B 结果。
 
@@ -58,7 +61,7 @@ public int howManyTimes(String string, String substring) {
 
 论文表 2 中，两个模型各接受了约 80 分钟的集中式微调。Qwen3-4B 得到 19.95 分，Qwen3-8B 得到 19.44 分。论文表 3 另行比较了不同超参数对 8B 模型表现的影响。
 
-| Qwen3-8B | 学习率 | LoRA 秩 / alpha | 轮数 | 类型 | 数量 | 解释内容 | 总分 / 30 |
+| 配置 | 学习率 | 秩 / α | 轮数 | 类型 | 数量 | 解释 | 总分 / 30 |
 |:---|---:|---:|---:|---:|---:|---:|---:|
 | A | 1e-4 | 16 / 32 | 3 | 8.53 | 4.91 | 6.00 | 19.44 |
 | B | 2e-4 | 32 / 64 | 3 | 8.14 | 5.14 | 6.14 | 19.42 |
@@ -68,12 +71,33 @@ public int howManyTimes(String string, String substring) {
 
 ## 本地运行
 
+**先用 Python 3 检查。** 两项检查只使用标准库，无需 JDK、GPU、模型权重或 API Key。
+
+首次使用时，在新目录中克隆仓库。仅当默认分支缺少新版示例文件时，最后一行才会切换到预览分支。
+
 ```bash
 git clone https://github.com/uwm-se/AI-grading.git
 cd AI-grading
+test -f docs/results/qwen3-4b.csv || git switch fix/paper-repro
 ```
 
-**运行 Java 示例**　使用 JDK 11 或更高版本运行[示例程序](examples/OverlappingMatches.java)。它会对比原始提交与参考算法的结果，无需下载模型。
+在仓库根目录运行以下命令。
+
+```bash
+python3 scripts/check_paper_data.py
+python3 scripts/check_eval_limits.py
+```
+
+数据检查成功时显示 `PASS`，评估脚本测试成功时显示 `OK`。前者用临时副本检查[数据划分](data/README.md)和预处理结果，后者用模拟预测检查样本数量和顺序。复现论文分数仍需训练和评估。
+
+| 训练集 | 验证集 | 测试集 | 两个客户端的训练样本 |
+|---:|---:|---:|---:|
+| 1,327 | 100 | 129 | 664 + 663 |
+
+<details>
+<summary><strong>可选的 Java 示例 · 需要 JDK 11 或更高版本</strong></summary>
+
+[示例程序](examples/OverlappingMatches.java)会比较提交方法与参考算法的输出，无需下载模型。
 
 ```bash
 java examples/OverlappingMatches.java
@@ -87,18 +111,7 @@ aabb                2          1
 bbbb                2          0
 ```
 
-**检查数据与评估脚本**　这两个检查只需要 Python 3 标准库，可以独立于 Java 示例运行。
-
-```bash
-python3 scripts/check_paper_data.py
-python3 scripts/check_eval_limits.py
-```
-
-第一个检查在临时目录中验证[数据划分](data/README.md)和预处理输出。第二个检查用模拟预测验证评估数量和样本顺序。两者在 CPU 上即可运行，无需 API Key。复现论文分数还需要完成训练和评估。
-
-| 训练集 | 验证集 | 测试集 | 两个客户端的训练样本 |
-|---:|---:|---:|---:|
-| 1,327 | 100 | 129 | 664 + 663 |
+</details>
 
 **开展新实验时请注意**　测试集共有 129 条，联邦评估和少样本评估脚本默认取前 101 条。新实验如需全量比较，请统一设定 `--max_samples 129`，并用新目录保存结果。历史实验的实际评测数量请以原始日志为准。
 

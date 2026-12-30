@@ -1,0 +1,6 @@
+method,model,type_10,count_10,content_10,total_30,paper_table,doi
+Centralized LoRA,Qwen3-4B-Base,8.94,4.95,6.06,19.95,2,10.1145/3748522.3780023
+FedAvg,Qwen3-4B-Base,7.80,4.67,5.73,18.20,4,10.1145/3748522.3780023
+FedProx,Qwen3-4B-Base,7.58,4.26,5.26,17.10,4,10.1145/3748522.3780023
+FedAdam,Qwen3-4B-Base,6.23,5.21,4.97,16.41,4,10.1145/3748522.3780023
+Few-shot,Qwen3-4B-Base,3.28,3.84,3.12,10.24,4,10.1145/3748522.3780023
