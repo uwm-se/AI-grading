@@ -1,6 +1,6 @@
 """
 联邦学习模型评估 - 使用GPT评分（修复版）
-通过OpenAI API对模型输出进行自动评分（满分10分）
+通过OpenAI API对模型输出进行自动评分（每项10分，总分30分）
 评分维度：错误种类、错误个数、错误内容
 """
 
@@ -26,8 +26,11 @@ class GPTScoreEvaluator:
         test_data_path: str = "./data/test_data.json",
         openai_api_key: str = None,
         openai_base_url: str = None,
-        gpt_model: str = "gpt-4o-mini"
+        gpt_model: str = "gpt-4o-mini",
+        max_samples: int = 101,
     ):
+        if max_samples <= 0:
+            raise ValueError("max_samples must be positive")
         self.base_model_name = base_model_name
         self.result_dir = result_dir
         self.test_data_path = test_data_path
@@ -55,8 +58,9 @@ class GPTScoreEvaluator:
             self.tokenizer.pad_token = self.tokenizer.eos_token
         
         # 加载测试数据
-        self.test_data = self.load_test_data()
-        print(f"✓ 加载 {len(self.test_data)} 个测试样本")
+        available = self.load_test_data()
+        self.test_data = available[:max_samples]
+        print(f"测试集共 {len(available)} 条，本次评估前 {len(self.test_data)} 条")
     
     def load_test_data(self) -> List[Dict]:
         """加载测试数据"""
@@ -284,9 +288,7 @@ Only return the JSON, no additional text."""
         print(f"\n开始推理和评分 {len(self.test_data)} 个测试样本...")
         
         for idx, sample in enumerate(self.test_data):
-            if idx == 101:
-                break
-            print(f"\r进度: {idx+1}/{min(len(self.test_data), 101)}", end='', flush=True)
+            print(f"\r进度: {idx+1}/{len(self.test_data)}", end='', flush=True)
             
             prediction = self.generate_response(
                 model,
@@ -427,6 +429,7 @@ Only return the JSON, no additional text."""
             
             row = {
                 'Method': method.upper(),
+                'Samples': len(results),
                 'Type Score': f"{stats['avg_type_score']:.2f}/10",
                 'Count Score': f"{stats['avg_count_score']:.2f}/10",
                 'Content Score': f"{stats['avg_content_score']:.2f}/10",
@@ -462,7 +465,7 @@ Only return the JSON, no additional text."""
             print(f"  平均总分: {stats['avg_total_score']:.2f}/30 ({stats['avg_total_score']/30*100:.1f}%)")
             print(f"  空预测数: {stats['empty_predictions']}/{stats['total_samples']}")
     
-    def run_evaluation(self, methods: List[str] = None):
+    def run_evaluation(self, methods: List[str] = None, output_dir: str = "./evaluation_results_gpt"):
         """运行完整评估"""
         if methods is None:
             methods = ['fedavg', 'fedprox', 'fedadam']
@@ -495,7 +498,7 @@ Only return the JSON, no additional text."""
         print(f"\n{'='*70}")
         print("保存评估结果")
         print(f"{'='*70}")
-        self.save_results(all_results)
+        self.save_results(all_results, output_dir=output_dir)
         
         return all_results
 
@@ -638,13 +641,19 @@ def main():
     parser.add_argument('--methods', type=str, nargs='+', 
                         default=['fedadam_flower'],
                         help='要评估的方法')
+    parser.add_argument('--max_samples', type=int, default=101,
+                        help='每个方法最多评估的样本数，默认 101，公开测试集全量为 129')
     parser.add_argument('--quick_test', action='store_true',
                         help='快速测试模型生成能力')
     parser.add_argument('--adapter_path', type=str,
                         default='./java_error_federated_results/fedadam_flower/final_model',
                         help='LoRA adapter路径（用于quick_test）')
     
+    parser.add_argument('--output_dir', default='./evaluation_results_gpt',
+                        help='评估结果目录，请为新实验选择新目录')
     args = parser.parse_args()
+    if args.max_samples <= 0:
+        parser.error("--max_samples must be positive")
     
     # 快速测试模式
     if args.quick_test:
@@ -657,15 +666,16 @@ def main():
         result_dir="./java_error_federated_results",
         test_data_path="./data/test_data.json",
         openai_api_key=args.api_key,
-        gpt_model=args.gpt_model
+        gpt_model=args.gpt_model,
+        max_samples=args.max_samples,
     )
     
-    all_results = evaluator.run_evaluation(methods=args.methods)
+    evaluator.run_evaluation(methods=args.methods, output_dir=args.output_dir)
     
     print(f"\n{'='*70}")
     print("评估完成！")
     print(f"{'='*70}")
-    print("结果已保存到: ./evaluation_results_gpt/")
+    print(f"结果已保存到: {args.output_dir}")
 
 
 if __name__ == "__main__":
